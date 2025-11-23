@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Kaizen | Comércio Exterior</title>
+    
+    <!-- Fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Bibliotecas PDF (jsPDF) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+    <!-- Configurações Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Poppins', 'sans-serif'] },
+                    colors: {
+                        brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 800: '#1e40af', 900: '#1e3a8a' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .fade-in { animation: fadeIn 0.6s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Utilitário para esconder seções */
+        .hidden-section { display: none !important; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+    <!-- ================= SEÇÃO 1: LANDING PAGE (CAPA) ================= -->
+    <section id="landing-section" class="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-brand-900 to-brand-600 text-white p-6 relative overflow-hidden fade-in">
+        
+        <!-- Background Decorativo -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0 opacity-10 pointer-events-none">
+            <svg class="absolute -top-24 -left-24 w-96 h-96 text-white" fill="currentColor" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"/></svg>
+            <svg class="absolute bottom-0 right-0 w-[500px] h-[500px] text-white" fill="currentColor" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50"/></svg>
+        </div>
+
+        <div class="max-w-3xl text-center z-10">
+            <div class="mb-6 inline-block p-4 bg-white/10 rounded-full backdrop-blur-sm border border-white/20 shadow-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            
+            <h1 class="text-5xl md:text-6xl font-bold mb-6 tracking-tight leading-tight">Simulador Kaizen</h1>
+            
+            <p class="text-xl text-brand-100 mb-10 font-light max-w-2xl mx-auto">
+                Ferramenta essencial para Importadores. Calcule travas cambiais e analise em tempo real.
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 text-left">
+                <div class="bg-white/10 p-5 rounded-xl backdrop-blur-md border border-white/10 hover:bg-white/20 transition duration-300">
+                    <h3 class="font-semibold text-lg mb-2 flex items-center gap-2">📉 <span class="text-white">API Real-Time</span></h3>
+                    <p class="text-sm text-brand-100 leading-relaxed">Conexão direta com mercado financeiro para buscar o dólar comercial atualizado.</p>
+                </div>
+                <div class="bg-white/10 p-5 rounded-xl backdrop-blur-md border border-white/10 hover:bg-white/20 transition duration-300">
+                    <h3 class="font-semibold text-lg mb-2 flex items-center gap-2">📊 <span class="text-white">Análise de Spread</span></h3>
+                    <p class="text-sm text-brand-100 leading-relaxed">Simule cenários bancários e compare custos efetivos com seu planejamento.</p>
+                </div>
+                <div class="bg-white/10 p-5 rounded-xl backdrop-blur-md border border-white/10 hover:bg-white/20 transition duration-300">
+                    <h3 class="font-semibold text-lg mb-2 flex items-center gap-2">📑 <span class="text-white">Exportação PDF</span></h3>
+                    <p class="text-sm text-brand-100 leading-relaxed">Gere relatórios profissionais instantâneos para enviar aos seus clientes.</p>
+                </div>
+            </div>
+
+            <!-- Botão com Seta para Baixo -->
+            <button onclick="goToDashboard()" class="inline-flex items-center justify-center bg-white text-brand-800 hover:bg-brand-50 hover:text-brand-900 px-10 py-4 rounded-full font-bold text-lg shadow-2xl transition transform hover:-translate-y-1 hover:shadow-white/20 gap-3 group cursor-pointer">
+                Acessar Simulador
+                <!-- Seta para Baixo -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 group-hover:translate-y-1 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+            
+            <p class="mt-6 text-xs text-brand-200 opacity-60">Versão 1.1 • Kaizen Solutions</p>
+        </div>
+    </section>
+
+    <!-- ================= SEÇÃO 2: DASHBOARD (SIMULADOR) ================= -->
+    <section id="dashboard-section" class="hidden-section min-h-screen pb-10 bg-slate-50">
+        <!-- Header -->
+        <header class="bg-white shadow-sm sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-2 text-brand-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                    </svg>
+                    <span class="text-xl font-bold tracking-tight">Simulador Kaizen</span>
+                </div>
+                <!-- Botão Voltar -->
+                <button onclick="goToHome()" class="flex items-center text-sm font-medium text-slate-500 hover:text-brand-600 transition gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                    </svg>
+                    Voltar ao Início
+                </button>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- Coluna Esquerda: Inputs -->
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="bg-white rounded-xl shadow-lg p-6 border-t-4 border-brand-500">
+                        <h2 class="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-brand-500" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                            </svg>
+                            Parâmetros
+                        </h2>
+                        
+                        <form id="sim-form" onsubmit="event.preventDefault(); calculate();">
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-slate-600 mb-1">Montante (USD)</label>
+                                <div class="relative rounded-md shadow-sm">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <span class="text-slate-500 sm:text-sm">$</span>
+                                    </div>
+                                    <input type="number" id="amount" step="0.01" class="focus:ring-brand-500 focus:border-brand-500 block w-full pl-7 pr-12 sm:text-sm border-slate-300 rounded-md py-2 bg-slate-50 border" placeholder="0.00" required>
+                                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                        <span class="text-slate-500 sm:text-sm">USD</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-slate-600 mb-1">Taxa de Referência (Estudo)</label>
+                                <input type="number" id="refRate" step="0.0001" class="focus:ring-brand-500 focus:border-brand-500 block w-full sm:text-sm border-slate-300 rounded-md py-2 bg-slate-50 border px-3" placeholder="Ex: 5.1500" required>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 mb-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-600 mb-1">Dólar PTAX (Venda)</label>
+                                    <div class="relative">
+                                        <input type="number" id="currentRate" step="0.0001" class="bg-slate-100 block w-full sm:text-sm border-slate-300 rounded-md py-2 px-3 border text-slate-500 cursor-not-allowed" readonly>
+                                        <div id="loading-api" class="absolute right-2 top-2.5">
+                                            <span class="flex h-3 w-3">
+                                              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
+                                              <span class="relative inline-flex rounded-full h-3 w-3 bg-brand-500"></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-600 mb-1">Spread (R$)</label>
+                                    <input type="number" id="spread" step="0.0001" value="0.03" class="focus:ring-brand-500 focus:border-brand-500 block w-full sm:text-sm border-slate-300 rounded-md py-2 bg-slate-50 border px-3">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full bg-brand-600 text-white py-3 px-4 rounded-lg hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 font-semibold shadow transition flex justify-center items-center gap-2">
+                                <span>Simular Custo</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Tabela Histórico -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex justify-between items-center mb-3 border-b pb-2">
+                            <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Últimas Cotações</h3>
+                            <span class="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-bold">LIVE API</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                                <thead>
+                                    <tr>
+                                        <th class="px-2 py-2 text-left font-medium text-slate-500">Horário</th>
+                                        <th class="px-2 py-2 text-right font-medium text-slate-500">Valor (Venda)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-table-body" class="divide-y divide-slate-100">
+                                    <tr><td colspan="2" class="text-center py-4 text-slate-400">Carregando dados...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna Direita: Resultados -->
+                <div class="lg:col-span-8 space-y-6">
+                    
+                    <!-- Estado Placeholder (Antes de Simular) -->
+                    <div id="placeholder-state" class="flex flex-col items-center justify-center h-full min-h-[400px] bg-white rounded-xl border-2 border-dashed border-slate-200 p-8 text-center">
+                        <div class="bg-brand-50 p-4 rounded-full mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-medium text-slate-800">Aguardando Simulação</h3>
+                        <p class="text-slate-500 max-w-sm mt-2">Preencha os parâmetros à esquerda para visualizar a análise financeira comparativa.</p>
+                    </div>
+
+                    <!-- Área de Resultados (Oculta Inicialmente) -->
+                    <div id="results-area" class="hidden-section fade-in">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                            <!-- Card Estudo -->
+                            <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-slate-400">
+                                <p class="text-sm font-medium text-slate-500">Custo Estudo</p>
+                                <p class="text-2xl font-bold text-slate-700 mt-1" id="res-study-cost">R$ 0,00</p>
+                                <p class="text-xs text-slate-400 mt-1" id="res-study-rate">Taxa: 0.0000</p>
+                            </div>
+                            <!-- Card Atual -->
+                            <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-brand-500">
+                                <p class="text-sm font-medium text-slate-500">Custo Atual</p>
+                                <p class="text-2xl font-bold text-brand-700 mt-1" id="res-current-cost">R$ 0,00</p>
+                                <p class="text-xs text-slate-400 mt-1" id="res-current-rate">Taxa Ef: 0.0000</p>
+                            </div>
+                            <!-- Card Resultado -->
+                            <div id="card-result" class="bg-white p-6 rounded-xl shadow-md border-l-4 border-gray-200">
+                                <p class="text-sm font-medium text-slate-500" id="label-result">Diferença</p>
+                                <p class="text-2xl font-bold text-gray-700 mt-1" id="res-diff">R$ 0,00</p>
+                                <span id="badge-result" class="hidden mt-2 px-2.5 py-0.5 rounded-full text-xs font-medium">--</span>
+                            </div>
+                        </div>
+
+                        <!-- Gráfico e Botão PDF -->
+                        <div class="bg-white rounded-xl shadow-lg p-8">
+                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                                <h3 class="text-lg font-bold text-slate-800">Comparativo Visual</h3>
+                                <button onclick="exportPDF()" class="bg-slate-800 text-white hover:bg-slate-900 px-4 py-2 rounded-lg text-sm font-medium flex items-center transition shadow-lg">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    Baixar Relatório PDF
+                                </button>
+                            </div>
+
+                            <div class="space-y-6">
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span class="font-medium text-slate-600">Referência (Estudo)</span>
+                                        <span class="font-bold text-slate-800" id="bar-label-study">R$ 0,00</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-3">
+                                        <div class="bg-slate-400 h-3 rounded-full" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span class="font-medium text-brand-600">Cenário Atual</span>
+                                        <span class="font-bold text-brand-800" id="bar-label-current">R$ 0,00</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-3">
+                                        <div id="bar-current" class="bg-brand-500 h-3 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- ================= JAVASCRIPT LÓGICA ================= -->
+    <script>
+        let simData = {}; // Guarda dados globais para o PDF
+
+        // Funções de Navegação
+        function goToDashboard() {
+            document.getElementById('landing-section').classList.add('hidden-section');
+            document.getElementById('dashboard-section').classList.remove('hidden-section');
+            // Carrega API ao entrar no dashboard
+            fetchDollarData();
+            fetchHistory();
+        }
+
+        function goToHome() {
+            document.getElementById('dashboard-section').classList.add('hidden-section');
+            document.getElementById('landing-section').classList.remove('hidden-section');
+        }
+
+        // Formatadores
+        const formatCurrency = (val) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
+        const formatUSD = (val) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
+
+        // API AwesomeAPI (Dólar Atual)
+        async function fetchDollarData() {
+            try {
+                const response = await fetch('https://economia.awesomeapi.com.br/last/USD-BRL');
+                const data = await response.json();
+                document.getElementById('currentRate').value = parseFloat(data.USDBRL.ask).toFixed(4);
+                document.getElementById('loading-api').style.display = 'none';
+            } catch (error) {
+                console.error('Erro API:', error);
+                document.getElementById('loading-api').style.display = 'none';
+            }
+        }
+
+        // API AwesomeAPI (Histórico Recente)
+        async function fetchHistory() {
+            try {
+                const response = await fetch('https://economia.awesomeapi.com.br/json/list/USD-BRL/4');
+                const data = await response.json();
+                const tbody = document.getElementById('history-table-body');
+                tbody.innerHTML = '';
+                
+                data.forEach(item => {
+                    const dateObj = new Date(item.timestamp * 1000);
+                    const timeStr = dateObj.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="px-2 py-2 text-slate-600 text-xs border-b border-slate-50">${timeStr}</td>
+                            <td class="px-2 py-2 text-right font-mono text-slate-700 font-medium text-xs border-b border-slate-50">R$ ${parseFloat(item.ask).toFixed(4)}</td>
+                        </tr>`;
+                });
+            } catch (e) { 
+                console.error(e); 
+            }
+        }
+
+        // Cálculo
+        function calculate() {
+            const amount = parseFloat(document.getElementById('amount').value);
+            const refRate = parseFloat(document.getElementById('refRate').value);
+            const currentRate = parseFloat(document.getElementById('currentRate').value);
+            const spread = parseFloat(document.getElementById('spread').value);
+
+            if(!amount || !refRate || !currentRate) return alert("Preencha todos os campos!");
+
+            const effectiveRate = currentRate + spread;
+            const studyCost = amount * refRate;
+            const currentCost = amount * effectiveRate;
+            const diff = studyCost - currentCost; // Se positivo = Economia (Custo atual menor que estudo)
+
+            simData = { amount, refRate, currentRate, spread, effectiveRate, studyCost, currentCost, diff };
+
+            // Mostrar resultados
+            document.getElementById('placeholder-state').classList.add('hidden-section');
+            document.getElementById('results-area').classList.remove('hidden-section');
+            
+            // Preencher Cards
+            document.getElementById('res-study-cost').innerText = formatCurrency(studyCost);
+            document.getElementById('res-study-rate').innerText = `Ref: ${refRate.toFixed(4)}`;
+            
+            document.getElementById('res-current-cost').innerText = formatCurrency(currentCost);
+            document.getElementById('res-current-rate').innerText = `Efetiva: ${effectiveRate.toFixed(4)}`;
+
+            const cardRes = document.getElementById('card-result');
+            const diffEl = document.getElementById('res-diff');
+            const badgeEl = document.getElementById('badge-result');
+
+            // Lógica de Cores (Economia vs Custo Extra)
+            if (diff >= 0) {
+                // Economia
+                cardRes.className = "bg-white p-6 rounded-xl shadow-md border-l-4 border-emerald-500";
+                diffEl.className = "text-2xl font-bold text-emerald-600 mt-1";
+                diffEl.innerText = formatCurrency(diff);
+                badgeEl.innerText = "Economia";
+                badgeEl.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 mt-2 block w-max";
+            } else {
+                // Prejuízo / Custo Extra
+                cardRes.className = "bg-white p-6 rounded-xl shadow-md border-l-4 border-rose-500";
+                diffEl.className = "text-2xl font-bold text-rose-600 mt-1";
+                diffEl.innerText = formatCurrency(Math.abs(diff));
+                badgeEl.innerText = "Custo Adicional";
+                badgeEl.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-100 text-rose-800 mt-2 block w-max";
+            }
+            badgeEl.classList.remove('hidden');
+
+            // Barras Gráficas
+            document.getElementById('bar-label-study').innerText = formatCurrency(studyCost);
+            document.getElementById('bar-label-current').innerText = formatCurrency(currentCost);
+            
+            const maxVal = Math.max(studyCost, currentCost);
+            const pct = (currentCost / maxVal) * 100;
+            const bar = document.getElementById('bar-current');
+            
+            bar.style.width = `${pct}%`;
+            bar.className = diff >= 0 
+                ? "bg-emerald-500 h-3 rounded-full transition-all duration-1000" 
+                : "bg-rose-500 h-3 rounded-full transition-all duration-1000";
+        }
+
+        // PDF Generation
+        function exportPDF() {
+            if(!simData.amount) return;
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Header Azul
+            doc.setFillColor(30, 58, 138); // Brand 900
+            doc.rect(0, 0, 210, 40, 'F');
+            doc.setTextColor(255,255,255);
+            doc.setFontSize(22);
+            doc.setFont("helvetica", "bold");
+            doc.text("Relatório Kaizen", 14, 25);
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Data: ${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR')}`, 14, 32);
+
+            // Tabela 1: Parâmetros
+            doc.autoTable({
+                startY: 50,
+                head: [['Parâmetro', 'Valor']],
+                body: [
+                    ['Montante USD', formatUSD(simData.amount)],
+                    ['Taxa Ref. (Estudo)', `R$ ${simData.refRate.toFixed(4)}`],
+                    ['Cotação PTAX (API)', `R$ ${simData.currentRate.toFixed(4)}`],
+                    ['Spread', `R$ ${simData.spread.toFixed(4)}`],
+                    ['Taxa Final Efetiva', `R$ ${simData.effectiveRate.toFixed(4)}`],
+                ],
+                theme: 'striped',
+                headStyles: { fillColor: [59, 130, 246] }
+            });
+
+            // Status Final
+            const status = simData.diff >= 0 ? "ECONOMIA" : "CUSTO ADICIONAL";
+            const color = simData.diff >= 0 ? [22, 163, 74] : [220, 38, 38]; // Verde ou Vermelho
+
+            // Tabela 2: Resultados
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 15,
+                head: [['Análise Financeira', 'Resultado']],
+                body: [
+                    ['Custo Previsto (Estudo)', formatCurrency(simData.studyCost)],
+                    ['Custo Real (Atual)', formatCurrency(simData.currentCost)],
+                    ['Situação', status],
+                    ['Impacto Financeiro', formatCurrency(Math.abs(simData.diff))]
+                ],
+                theme: 'grid',
+                headStyles: { fillColor: color },
+                columnStyles: { 1: { fontStyle: 'bold' } }
+            });
+
+            // Footer
+            doc.setFontSize(8);
+            doc.setTextColor(150);
+            doc.text("Gerado por Simulador Kaizen - SaaS Importadores", 105, 280, null, null, "center");
+
+            doc.save('simulacao_kaizen.pdf');
+        }
+    </script>
+</body>
+</html>
